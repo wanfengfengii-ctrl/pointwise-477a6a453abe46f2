@@ -1,0 +1,13 @@
+{
+  "batch": "cup-basics",
+  "materials": [
+    {"asset": "A0", "channel": "overhead", "name": "杯身示范", "steps": ["扶正", "扶正"]},
+    {"asset": "A1", "channel": "overhead", "name": "杯身示范", "steps": ["提壁"]},
+    {"asset": "B0", "channel": "side", "name": "侧拍全段", "steps": ["提壁", "扶正", "提壁"]},
+    {"asset": "B1", "channel": "side", "name": "扶正近景", "steps": ["扶正"]},
+    {"asset": "B2", "channel": "side", "name": "侧拍远景", "steps": ["扶正", "提壁"]},
+    {"asset": "B3", "channel": "side", "name": "扶正备选", "steps": ["扶正"]},
+    {"asset": "B4", "channel": "side", "name": "修足", "steps": ["修足"]}
+  ],
+  "approved_pairs": [["A0", "B0"], ["A0", "B1"], ["A0", "B2"], ["A1", "B0"], ["A1", "B2"]]
+}
