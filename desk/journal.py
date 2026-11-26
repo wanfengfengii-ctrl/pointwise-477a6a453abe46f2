@@ -46,6 +46,15 @@ def latest_confirmed_target(connection, lesson, channel):
     return row['target'] if row else None
 
 
+def mark_incompatible(connection, request):
+    current = find_request(connection, request.lesson, request.request)
+    if current is None or current.phase != 'pending':
+        return current
+    connection.execute("UPDATE switch_requests SET phase = 'incompatible', position = NULL "
+                       'WHERE lesson = ? AND request = ?', (current.lesson, current.request))
+    return replace(current, phase='incompatible', position=None)
+
+
 def record_result(connection, submitted, evidence):
     current = find_request(connection, submitted.lesson, submitted.request)
     if current.phase != 'pending' or evidence is None:

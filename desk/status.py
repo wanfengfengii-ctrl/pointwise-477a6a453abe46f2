@@ -1,4 +1,5 @@
 from desk.journal import find_request, record_result
+from desk.resolution import resolve_pending
 from studio_db import RuleError, database
 from studio_http import Unavailable
 
@@ -12,7 +13,13 @@ def reconcile_pending_request(path, send, request, *, settle=False):
     except Unavailable:
         outcome = None
     with database(path, write=True) as connection:
-        return record_result(connection, request, outcome).result()
+        updated = record_result(connection, request, outcome)
+    # The newly learned outcome narrows the other channel's possible pictures;
+    # pending requests are re-judged by their original ids and may now apply or
+    # prove incompatible. The reconciled request itself was just attempted.
+    resolve_pending(path, send, updated.lesson, skip=(updated.request,))
+    with database(path) as connection:
+        return find_request(connection, updated.lesson, updated.request).result()
 
 
 def switch_status(path, send, lesson, request_id, *, settle=False):

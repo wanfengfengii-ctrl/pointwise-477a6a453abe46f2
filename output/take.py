@@ -1,5 +1,6 @@
 from output.history import append_display_event, find_first_display
 from output.load import read_opening_load
+from output.settlement import find_settlement, record_settlement
 from studio_db import CHANNELS, OPENING, RuleError
 
 
@@ -16,6 +17,11 @@ def _receipt(lesson, channel, request, target, status):
 
 
 def lookup_take_outcome(connection, lesson, channel, request, target):
+    fenced = find_settlement(connection, lesson, channel, request)
+    if fenced is not None:
+        if fenced != target:
+            raise RuleError('request_conflict', 409)
+        return _receipt(lesson, channel, request, target, 'not_applied')
     event = find_first_display(connection, lesson, channel, request)
     if event is not None:
         if event.source.asset != target:
@@ -47,4 +53,5 @@ def settle_take(connection, lesson, channel, request, target):
     prior = lookup_take_outcome(connection, lesson, channel, request, target)
     if prior['status'] != 'pending':
         return prior
+    record_settlement(connection, lesson, channel, request, target)
     return _receipt(lesson, channel, request, target, 'not_applied')

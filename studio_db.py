@@ -90,6 +90,11 @@ CREATE TABLE IF NOT EXISTS display_events (
 );
 CREATE INDEX IF NOT EXISTS display_events_channel
 ON display_events(lesson, channel, position);
+CREATE TABLE IF NOT EXISTS settled_takes (
+    lesson TEXT NOT NULL, channel TEXT NOT NULL, request TEXT NOT NULL,
+    target TEXT NOT NULL, PRIMARY KEY (lesson, channel, request),
+    FOREIGN KEY (lesson, channel) REFERENCES opening_loads(lesson, channel)
+);
 '''
 
 
